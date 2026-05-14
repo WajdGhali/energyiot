@@ -166,11 +166,22 @@ class _MetersScreenState extends State<MetersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFF3498DB),
-        onPressed: showAddMeterDialog,
-        child: const Icon(Icons.add, size: 30),
-      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+
+      floatingActionButton: Padding(
+          padding: const EdgeInsets.only(bottom: 105, right: 8),
+          child: FloatingActionButton(
+            heroTag: "add_meter_btn",
+            backgroundColor: const Color(0xFF1E88E5),
+            elevation: 6,
+            onPressed: showAddMeterDialog,
+            child: const Icon(
+              Icons.add,
+              size: 32,
+              color: Colors.white,
+            ),
+          ),
+        ),
       body: StreamBuilder<List<Meter>>(
         stream: _metersService.getMeters(),
         builder: (context, snapshot) {

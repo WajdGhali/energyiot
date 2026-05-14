@@ -7,6 +7,7 @@ import 'package:energyiot/screens/shared/analytics_screen.dart';
 import 'package:energyiot/screens/shared/meters_screen.dart';
 import 'package:energyiot/screens/admin/show_users_screen.dart';
 import 'package:energyiot/screens/admin/upload_files_screen.dart';
+import 'package:energyiot/widgets/widget_floating_button.dart';
 
 class AdminDashboard extends StatefulWidget {
   final String role;
@@ -34,56 +35,69 @@ class _AdminDashboardState extends State<AdminDashboard> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (isMobile(context)) {
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(_getTitle()),
-        ),
-        drawer: Drawer(
-          child: AppSidebar(
-            selectedMenu: selectedMenu,
-            role: "admin",
-            onMenuSelected: (index) {
-              setState(() {
-                selectedMenu = index;
-              });
-              Navigator.pop(context);
-            },
-          ),
-        ),
-        body: Container(
-          color: const Color(0xFFF5F7FB),
-          child: getPage(),
-        ),
-      );
-    }
-
+Widget build(BuildContext context) {
+  if (isMobile(context)) {
     return Scaffold(
-      body: Row(
+      appBar: AppBar(
+        title: Text(_getTitle()),
+      ),
+      drawer: Drawer(
+        child: AppSidebar(
+          selectedMenu: selectedMenu,
+          role: "admin",
+          onMenuSelected: (index) {
+            setState(() {
+              selectedMenu = index;
+            });
+            Navigator.pop(context);
+          },
+        ),
+      ),
+      body: Stack(
         children: [
-          SizedBox(
-            width: isTablet(context) ? 90 : 250,
-            child: AppSidebar(
-              selectedMenu: selectedMenu,
-              role: "admin",
-              onMenuSelected: (index) {
-                setState(() {
-                  selectedMenu = index;
-                });
-              },
-            ),
+          Container(
+            color: const Color(0xFFF5F7FB),
+            child: getPage(),
           ),
-          Expanded(
-            child: Container(
-              color: const Color(0xFFF5F7FB),
-              child: getPage(),
-            ),
-          ),
+
+          const ChatbotFloatingButton(),
         ],
       ),
     );
   }
+
+  return Scaffold(
+    body: Stack(
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: isTablet(context) ? 90 : 250,
+              child: AppSidebar(
+                selectedMenu: selectedMenu,
+                role: "admin",
+                onMenuSelected: (index) {
+                  setState(() {
+                    selectedMenu = index;
+                  });
+                },
+              ),
+            ),
+
+            Expanded(
+              child: Container(
+                color: const Color(0xFFF5F7FB),
+                child: getPage(),
+              ),
+            ),
+          ],
+        ),
+
+        const ChatbotFloatingButton(),
+      ],
+    ),
+  );
+}
 
   String _getTitle() {
     switch (selectedMenu) {
@@ -120,7 +134,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         return const AnalyticsScreen();
 
       case 2:
-        return const AlertsScreen();
+        return const AlertsScreen(role: "admin");
 
       case 4:
         return const ShowUsersScreen();

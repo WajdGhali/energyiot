@@ -1,17 +1,22 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AlertsScreen extends StatefulWidget {
-  const AlertsScreen({super.key});
+  final String role;
+
+  const AlertsScreen({
+    super.key,
+    required this.role,
+  });
 
   @override
   State<AlertsScreen> createState() => _AlertsScreenState();
 }
 
 class _AlertsScreenState extends State<AlertsScreen> {
-  final DatabaseReference metersRef =
-      FirebaseDatabase.instance.ref("meters");
+  final DatabaseReference metersRef = FirebaseDatabase.instance.ref("meters");
 
   Color _getAlertColor(String type) {
     switch (type.toLowerCase()) {
@@ -58,6 +63,120 @@ class _AlertsScreenState extends State<AlertsScreen> {
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     }
+  }
+
+  Future<void> _createWorkOrder(Map<String, dynamic> alert) async {
+    final titleController = TextEditingController(
+      text: "Maintenance - ${alert["type"]}",
+    );
+
+    final descriptionController = TextEditingController(
+      text: alert["message"],
+    );
+
+    String priority = "medium";
+
+    await showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Créer un ordre de maintenance"),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  "Compteur : ${alert["meterId"]}",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: titleController,
+                  decoration: const InputDecoration(
+                    labelText: "Titre",
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: descriptionController,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: "Description",
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: priority,
+                  decoration: const InputDecoration(
+                    labelText: "Priorité",
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: "low",
+                      child: Text("Faible"),
+                    ),
+                    DropdownMenuItem(
+                      value: "medium",
+                      child: Text("Moyenne"),
+                    ),
+                    DropdownMenuItem(
+                      value: "high",
+                      child: Text("Élevée"),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      priority = value;
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Annuler"),
+            ),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.add_task),
+              label: const Text("Créer"),
+              onPressed: () async {
+                await FirebaseFirestore.instance
+                    .collection("work_orders")
+                    .add({
+                  "meterId": alert["meterId"],
+                  "alertId": alert["alertId"],
+                  "alertType": alert["type"],
+                  "title": titleController.text.trim(),
+                  "description": descriptionController.text.trim(),
+                  "priority": priority,
+                  "status": "pending",
+                  "assignedToRole": "technician",
+                  "createdBy": "admin",
+                  "createdAt": FieldValue.serverTimestamp(),
+                });
+
+                if (!mounted) return;
+
+                Navigator.pop(context);
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Ordre de maintenance créé avec succès"),
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
   List<Map<String, dynamic>> _extractAlerts(dynamic value) {
@@ -108,6 +227,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
     final width = MediaQuery.of(context).size.width;
 
     int crossAxisCount = 1;
+
     if (width >= 1100) {
       crossAxisCount = 4;
     } else if (width >= 800) {
@@ -116,29 +236,37 @@ class _AlertsScreenState extends State<AlertsScreen> {
       crossAxisCount = 2;
     }
 
+    final double childAspectRatio = width >= 1100
+        ? 1.25
+        : width >= 800
+            ? 1.15
+            : width >= 550
+                ? 1.05
+                : 0.82;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FB),
-
-      // Bande bleue supprimée : pas de AppBar
-
       body: SafeArea(
         child: StreamBuilder<DatabaseEvent>(
           stream: metersRef.onValue,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
             }
 
             if (snapshot.hasError) {
               return Center(
                 child: Text(
-                  "Error: ${snapshot.error}",
+                  "Erreur : ${snapshot.error}",
                   style: const TextStyle(color: Colors.red),
                 ),
               );
             }
 
             final value = snapshot.data?.snapshot.value;
+
             final alerts = _extractAlerts(value)
                 .where((alert) => alert["status"] == "active")
                 .toList();
@@ -146,7 +274,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
             if (alerts.isEmpty) {
               return const Center(
                 child: Text(
-                  "No active alerts found",
+                  "Aucune alerte active trouvée",
                   style: TextStyle(fontSize: 16),
                 ),
               );
@@ -159,7 +287,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                 crossAxisCount: crossAxisCount,
                 crossAxisSpacing: 14,
                 mainAxisSpacing: 14,
-                childAspectRatio: width >= 1100 ? 1.35 : 1.25,
+                childAspectRatio: childAspectRatio,
               ),
               itemBuilder: (context, index) {
                 final alert = alerts[index];
@@ -185,6 +313,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Icon(
                             _getAlertIcon(type),
@@ -204,6 +333,18 @@ class _AlertsScreenState extends State<AlertsScreen> {
                               ),
                             ),
                           ),
+                          if (widget.role == "admin")
+                            IconButton(
+                              tooltip: "Créer un ordre",
+                              icon: Icon(
+                                Icons.add_task_rounded,
+                                color: color,
+                                size: 24,
+                              ),
+                              onPressed: () {
+                                _createWorkOrder(alert);
+                              },
+                            ),
                         ],
                       ),
 
@@ -230,7 +371,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                         ),
                       ),
 
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
 
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -255,7 +396,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
 
                       SizedBox(
                         width: double.infinity,
-                        height: 38,
+                        height: 45,
                         child: ElevatedButton.icon(
                           onPressed: () {
                             _openLocation(
@@ -265,21 +406,27 @@ class _AlertsScreenState extends State<AlertsScreen> {
                           },
                           icon: const Icon(
                             Icons.location_on_outlined,
-                            size: 18,
+                            size: 20,
                             color: Colors.white,
                           ),
                           label: const Text(
-                            "View Location",
+                            "Voir localisation",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: Colors.white,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: color,
-                            elevation: 2,
+                            elevation: 3,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                            ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(14),
                             ),
                           ),
                         ),
