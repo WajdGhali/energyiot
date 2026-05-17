@@ -3,8 +3,13 @@ import 'package:firebase_database/firebase_database.dart';
 class AnalyticsData {
   final double totalEnergyToday;
   final double averagePower;
+  final double averageVoltage;
+  final double averageCurrent;
+  final double averagePf;
+
   final int activeMeters;
   final int totalMeters;
+
   final String topMeterId;
   final double topMeterEnergy;
 
@@ -16,6 +21,9 @@ class AnalyticsData {
   AnalyticsData({
     required this.totalEnergyToday,
     required this.averagePower,
+    required this.averageVoltage,
+    required this.averageCurrent,
+    required this.averagePf,
     required this.activeMeters,
     required this.totalMeters,
     required this.topMeterId,
@@ -30,6 +38,9 @@ class AnalyticsData {
     return AnalyticsData(
       totalEnergyToday: 0,
       averagePower: 0,
+      averageVoltage: 0,
+      averageCurrent: 0,
+      averagePf: 0,
       activeMeters: 0,
       totalMeters: 0,
       topMeterId: "-",
@@ -43,8 +54,7 @@ class AnalyticsData {
 }
 
 class AnalyticsService {
-  final DatabaseReference _metersRef =
-      FirebaseDatabase.instance.ref("meters");
+  final DatabaseReference _metersRef = FirebaseDatabase.instance.ref("meters");
 
   Stream<AnalyticsData> getAnalytics() {
     return _metersRef.onValue.map((event) {
@@ -58,6 +68,10 @@ class AnalyticsService {
 
       double energySum = 0;
       double powerSum = 0;
+      double voltageSum = 0;
+      double currentSum = 0;
+      double pfSum = 0;
+
       int onlineCount = 0;
       int metersCount = 0;
 
@@ -72,7 +86,10 @@ class AnalyticsService {
       for (final entry in metersMap.entries) {
         final meterId = entry.key.toString();
 
+        if (entry.value == null || entry.value is! Map) continue;
+
         final meterData = Map<String, dynamic>.from(entry.value);
+
         final info = Map<String, dynamic>.from(meterData["info"] ?? {});
         final latest = Map<String, dynamic>.from(meterData["latest"] ?? {});
         final hourlyData = Map<String, dynamic>.from(meterData["hourly"] ?? {});
@@ -81,12 +98,21 @@ class AnalyticsService {
             Map<String, dynamic>.from(meterData["monthly"] ?? {});
 
         final status = (info["status"] ?? "offline").toString().toLowerCase();
+
         final energyToday = _toDouble(latest["energy_today"]);
         final power = _toDouble(latest["power"]);
+        final voltage = _toDouble(latest["voltage"]);
+        final current = _toDouble(latest["current"]);
+        final pf = _toDouble(latest["pf"]);
 
         metersCount++;
+
         energySum += energyToday;
         powerSum += power;
+        voltageSum += voltage;
+        currentSum += current;
+        pfSum += pf;
+
         byMeter[meterId] = energyToday;
 
         if (status == "online") {
@@ -106,6 +132,9 @@ class AnalyticsService {
       return AnalyticsData(
         totalEnergyToday: energySum,
         averagePower: metersCount == 0 ? 0 : powerSum / metersCount,
+        averageVoltage: metersCount == 0 ? 0 : voltageSum / metersCount,
+        averageCurrent: metersCount == 0 ? 0 : currentSum / metersCount,
+        averagePf: metersCount == 0 ? 0 : pfSum / metersCount,
         activeMeters: onlineCount,
         totalMeters: metersCount,
         topMeterId: bestMeterId,
