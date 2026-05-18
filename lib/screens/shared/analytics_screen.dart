@@ -45,8 +45,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   List<MapEntry<String, double>> _sortByNumericKey(Map<String, double> data) {
     final entries = data.entries.toList();
     entries.sort((a, b) {
-      final aNum = double.tryParse(a.key.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0;
-      final bNum = double.tryParse(b.key.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0;
+      final aNum =
+          double.tryParse(a.key.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0;
+      final bNum =
+          double.tryParse(b.key.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0;
       return aNum.compareTo(bNum);
     });
     return entries;
@@ -179,7 +181,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     if (data.activeMeters < data.totalMeters) {
       recs.add("Surveiller régulièrement les compteurs inactifs.");
     }
-    if (data.topMeterEnergy > data.totalEnergyToday * 0.6 && data.totalEnergyToday > 0) {
+    if (data.topMeterEnergy > data.totalEnergyToday * 0.6 &&
+        data.totalEnergyToday > 0) {
       recs.add("Analyser le compteur ${data.topMeterId}, car il consomme plus que les autres.");
     }
 
@@ -255,7 +258,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text("État du réseau", style: TextStyle(fontSize: 13, color: Colors.black87)),
+                    const Text("État du réseau",
+                        style: TextStyle(fontSize: 13, color: Colors.black87)),
                     const SizedBox(height: 5),
                     Text(
                       stable ? "Stable" : "Attention",
@@ -280,7 +284,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             children: [
               Icon(Icons.circle, size: 11, color: Colors.green),
               SizedBox(width: 8),
-              Text("Dernière mise à jour :  16:42:35", style: TextStyle(fontSize: 13, color: Colors.black54)),
+              Text(
+                "Dernière mise à jour :  16:42:35",
+                style: TextStyle(fontSize: 13, color: Colors.black54),
+              ),
             ],
           ),
         ],
@@ -326,7 +333,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             "Ciel dégagé",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 13, color: Colors.black54),
+                            style:
+                                TextStyle(fontSize: 13, color: Colors.black54),
                           ),
                         ),
                       ],
@@ -353,7 +361,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             ),
             child: const Row(
               children: [
-                Icon(Icons.energy_savings_leaf_outlined, size: 16, color: Colors.green),
+                Icon(Icons.energy_savings_leaf_outlined,
+                    size: 16, color: Colors.green),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -383,26 +392,32 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           CircleAvatar(
             radius: 28,
             backgroundColor: Colors.purple.withOpacity(.12),
-            child: const Icon(Icons.calendar_month, color: Colors.purple, size: 28),
+            child:
+                const Icon(Icons.calendar_month, color: Colors.purple, size: 28),
           ),
           const SizedBox(width: 18),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text("Prévision demain", style: TextStyle(fontSize: 13, color: Colors.black87)),
+                const Text("Prévision demain",
+                    style: TextStyle(fontSize: 13, color: Colors.black87)),
                 const SizedBox(height: 8),
                 Text(
                   "${prediction.toStringAsFixed(2)} kWh",
-                  style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: dark),
+                  style: const TextStyle(
+                      fontSize: 23, fontWeight: FontWeight.bold, color: dark),
                 ),
-                const Text("Énergie estimée", style: TextStyle(fontSize: 13, color: Colors.black54)),
+                const Text("Énergie estimée",
+                    style: TextStyle(fontSize: 13, color: Colors.black54)),
                 const Spacer(),
                 Text(
                   "${(prediction * 0.3).toStringAsFixed(2)} DT",
-                  style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: dark),
+                  style: const TextStyle(
+                      fontSize: 19, fontWeight: FontWeight.bold, color: dark),
                 ),
-                const Text("Coût estimé", style: TextStyle(fontSize: 13, color: Colors.black54)),
+                const Text("Coût estimé",
+                    style: TextStyle(fontSize: 13, color: Colors.black54)),
               ],
             ),
           ),
@@ -425,18 +440,23 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               CircleAvatar(
                 radius: 28,
                 backgroundColor: Colors.blue.withOpacity(.10),
-                child: const Icon(Icons.track_changes, color: Colors.blue, size: 32),
+                child:
+                    const Icon(Icons.track_changes, color: Colors.blue, size: 32),
               ),
               const SizedBox(width: 18),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text("Objectif quotidien", style: TextStyle(fontSize: 13, color: Colors.black87)),
+                    const Text("Objectif quotidien",
+                        style: TextStyle(fontSize: 13, color: Colors.black87)),
                     const SizedBox(height: 8),
                     Text(
                       "${data.totalEnergyToday.toStringAsFixed(2)} / ${goal.toStringAsFixed(0)} kWh",
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: dark),
+                      style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: dark),
                     ),
                   ],
                 ),
@@ -462,7 +482,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             ],
           ),
           const SizedBox(height: 18),
-          Text("Reste : ${(goal - data.totalEnergyToday).clamp(0, goal).toStringAsFixed(2)} kWh", style: const TextStyle(fontSize: 13, color: Colors.black54)),
+          Text(
+            "Reste : ${(goal - data.totalEnergyToday).clamp(0, goal).toStringAsFixed(2)} kWh",
+            style: const TextStyle(fontSize: 13, color: Colors.black54),
+          ),
         ],
       ),
     );
@@ -475,36 +498,55 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     required Color color,
   }) {
     return Container(
-      height: 86,
+      height: 104,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(.08),
-            blurRadius: 7,
-            offset: const Offset(0, 2),
+            color: Colors.black.withOpacity(.07),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: Row(
           children: [
             CircleAvatar(
-              radius: 23,
-              backgroundColor: color.withOpacity(.12),
+              radius: 24,
+              backgroundColor: color.withOpacity(.13),
               child: Icon(icon, color: color, size: 24),
             ),
-            const SizedBox(width: 13),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Colors.black54)),
-                  const SizedBox(height: 6),
-                  Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: dark)),
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      height: 1.15,
+                      color: Colors.black54,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: dark,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -519,26 +561,74 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final variation = _variationPercent(data.totalEnergyToday, previous);
 
     final stats = [
-      statMiniCard(title: "Énergie aujourd’hui", value: "${data.totalEnergyToday.toStringAsFixed(1)} kWh", icon: Icons.bolt, color: Colors.orange),
-      statMiniCard(title: "Coût estimé", value: "${(data.totalEnergyToday * .3).toStringAsFixed(2)} DT", icon: Icons.wallet, color: Colors.purple),
-      statMiniCard(title: "Puissance moyenne", value: "${data.averagePower.toStringAsFixed(1)} W", icon: Icons.power, color: Colors.blue),
-      statMiniCard(title: "Variation", value: "${variation >= 0 ? '+' : ''}${variation.toStringAsFixed(1)} %", icon: variation >= 0 ? Icons.trending_up : Icons.trending_down, color: variation >= 0 ? Colors.red : Colors.green),
-      statMiniCard(title: "Courant moyen", value: "${data.averageCurrent.toStringAsFixed(1)} A", icon: Icons.cable, color: Colors.teal),
-      statMiniCard(title: "Facteur puissance", value: data.averagePf == 0 ? "-" : data.averagePf.toStringAsFixed(2), icon: Icons.speed, color: Colors.redAccent),
-      statMiniCard(title: "Compteurs actifs", value: "${data.activeMeters} / ${data.totalMeters}", icon: Icons.electric_meter, color: Colors.green),
+      statMiniCard(
+        title: "Énergie aujourd’hui",
+        value: "${data.totalEnergyToday.toStringAsFixed(1)} kWh",
+        icon: Icons.bolt,
+        color: Colors.orange,
+      ),
+      statMiniCard(
+        title: "Coût estimé",
+        value: "${(data.totalEnergyToday * .3).toStringAsFixed(2)} DT",
+        icon: Icons.wallet,
+        color: Colors.purple,
+      ),
+      statMiniCard(
+        title: "Puissance moyenne",
+        value: "${data.averagePower.toStringAsFixed(1)} W",
+        icon: Icons.power,
+        color: Colors.blue,
+      ),
+      statMiniCard(
+        title: "Variation",
+        value: "${variation >= 0 ? '+' : ''}${variation.toStringAsFixed(1)} %",
+        icon: variation >= 0 ? Icons.trending_up : Icons.trending_down,
+        color: variation >= 0 ? Colors.red : Colors.green,
+      ),
+      statMiniCard(
+        title: "Courant moyen",
+        value: "${data.averageCurrent.toStringAsFixed(1)} A",
+        icon: Icons.cable,
+        color: Colors.teal,
+      ),
+      statMiniCard(
+        title: "Facteur puissance",
+        value: data.averagePf == 0 ? "-" : data.averagePf.toStringAsFixed(2),
+        icon: Icons.speed,
+        color: Colors.redAccent,
+      ),
+      statMiniCard(
+        title: "Compteurs actifs",
+        value: "${data.activeMeters} / ${data.totalMeters}",
+        icon: Icons.electric_meter,
+        color: Colors.green,
+      ),
     ];
 
-    return GridView.builder(
-      itemCount: stats.length,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        mainAxisSpacing: 16,
-        crossAxisSpacing: 16,
-        mainAxisExtent: 86,
-      ),
-      itemBuilder: (_, index) => stats[index],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+
+        int count = 3;
+        if (width < 520) {
+          count = 1;
+        } else if (width < 850) {
+          count = 2;
+        }
+
+        return GridView.builder(
+          itemCount: stats.length,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: count,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            mainAxisExtent: 104,
+          ),
+          itemBuilder: (_, index) => stats[index],
+        );
+      },
     );
   }
 
@@ -547,26 +637,30 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final color = scoreColor(score);
 
     return card(
-      height: 225,
+      height: 224,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("Score énergétique", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: dark)),
+          const Text(
+            "Score énergétique",
+            style: TextStyle(
+                fontSize: 16, fontWeight: FontWeight.bold, color: dark),
+          ),
           const Spacer(),
           Row(
             children: [
               SizedBox(
-                width: 132,
-                height: 132,
+                width: 120,
+                height: 120,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     SizedBox(
-                      width: 132,
-                      height: 132,
+                      width: 120,
+                      height: 120,
                       child: CircularProgressIndicator(
                         value: score / 100,
-                        strokeWidth: 13,
+                        strokeWidth: 12,
                         color: color,
                         backgroundColor: Colors.grey.withOpacity(.14),
                       ),
@@ -574,8 +668,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text("$score", style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: color)),
-                        Text(scoreLabel(score), style: const TextStyle(fontSize: 13, color: Colors.black87)),
+                        Text(
+                          "$score",
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            color: color,
+                          ),
+                        ),
+                        Text(
+                          scoreLabel(score),
+                          style: const TextStyle(
+                              fontSize: 13, color: Colors.black87),
+                        ),
                       ],
                     ),
                   ],
@@ -587,11 +692,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _LegendDot(color: Colors.green, label: "Excellent", value: "80 - 100"),
+                    _LegendDot(
+                        color: Colors.green,
+                        label: "Excellent",
+                        value: "80 - 100"),
                     SizedBox(height: 15),
-                    _LegendDot(color: Colors.orange, label: "Moyen", value: "60 - 79"),
+                    _LegendDot(
+                        color: Colors.orange, label: "Moyen", value: "60 - 79"),
                     SizedBox(height: 15),
-                    _LegendDot(color: Colors.red, label: "Critique", value: "0 - 59"),
+                    _LegendDot(
+                        color: Colors.red, label: "Critique", value: "0 - 59"),
                   ],
                 ),
               ),
@@ -604,19 +714,29 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget topMetersCard(AnalyticsData data) {
-    final entries = data.consumptionByMeter.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    final entries = data.consumptionByMeter.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
     final top = entries.take(3).toList();
     final total = entries.fold<double>(0, (sum, e) => sum + e.value);
 
     return card(
-      height: 225,
+      height: 224,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("Top 3 compteurs", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: dark)),
+          const Text(
+            "Top 3 compteurs",
+            style: TextStyle(
+                fontSize: 16, fontWeight: FontWeight.bold, color: dark),
+          ),
           const SizedBox(height: 14),
           if (top.isEmpty)
-            const Expanded(child: Center(child: Text("Aucune donnée", style: TextStyle(color: Colors.black54))))
+            const Expanded(
+              child: Center(
+                child: Text("Aucune donnée",
+                    style: TextStyle(color: Colors.black54)),
+              ),
+            )
           else
             ...List.generate(top.length, (i) {
               final item = top[i];
@@ -624,25 +744,48 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               final colors = [Colors.amber, Colors.blueGrey, Colors.orange];
 
               return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Row(
                   children: [
                     CircleAvatar(
-                      radius: 13,
+                      radius: 14,
                       backgroundColor: colors[i].withOpacity(.20),
-                      child: Text("${i + 1}", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors[i])),
+                      child: Text(
+                        "${i + 1}",
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: colors[i],
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Text(
+                            item.key,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 3),
                           Row(
                             children: [
-                              Expanded(child: Text(item.key, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
-                              Text("${item.value.toStringAsFixed(2)} kWh", style: const TextStyle(fontSize: 13)),
-                              const SizedBox(width: 12),
-                              Text("${(percent * 100).toStringAsFixed(0)}%", style: const TextStyle(fontSize: 13)),
+                              Expanded(
+                                child: Text(
+                                  "${item.value.toStringAsFixed(2)} kWh",
+                                  style: const TextStyle(
+                                      fontSize: 12, color: Colors.black54),
+                                ),
+                              ),
+                              Text(
+                                "${(percent * 100).toStringAsFixed(0)}%",
+                                style: const TextStyle(
+                                    fontSize: 12, color: Colors.black54),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 7),
@@ -678,15 +821,26 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         children: [
           Row(
             children: [
-              const Text("Alertes récentes", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: dark)),
+              const Text(
+                "Alertes récentes",
+                style: TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.bold, color: dark),
+              ),
               const SizedBox(width: 10),
               CircleAvatar(
                 radius: 10,
                 backgroundColor: critical > 0 ? Colors.red : Colors.green,
-                child: Text("${alerts.length}", style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                child: Text(
+                  "${alerts.length}",
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold),
+                ),
               ),
               const Spacer(),
-              const Text("Voir tout", style: TextStyle(fontSize: 12, color: primary)),
+              const Text("Voir tout",
+                  style: TextStyle(fontSize: 12, color: primary)),
             ],
           ),
           const SizedBox(height: 10),
@@ -694,7 +848,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             child: ListView.separated(
               physics: const NeverScrollableScrollPhysics(),
               itemCount: alerts.take(4).length,
-              separatorBuilder: (_, __) => Divider(height: 1, color: Colors.grey.withOpacity(.18)),
+              separatorBuilder: (_, __) =>
+                  Divider(height: 1, color: Colors.grey.withOpacity(.18)),
               itemBuilder: (_, i) {
                 final a = alerts[i];
                 return SizedBox(
@@ -708,18 +863,42 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(a["title"], maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                            Text(a["message"], maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                            Text(
+                              a["title"],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 13, fontWeight: FontWeight.bold),
+                            ),
+                            Text(
+                              a["message"],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 12, color: Colors.black54),
+                            ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(a["time"], style: const TextStyle(fontSize: 11, color: Colors.black45)),
+                      Text(a["time"],
+                          style: const TextStyle(
+                              fontSize: 11, color: Colors.black45)),
                       const SizedBox(width: 10),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                        decoration: BoxDecoration(color: a["color"].withOpacity(.10), borderRadius: BorderRadius.circular(14)),
-                        child: Text(a["level"], style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: a["color"])),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 11, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: a["color"].withOpacity(.10),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          a["level"],
+                          style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: a["color"]),
+                        ),
                       ),
                     ],
                   ),
@@ -744,7 +923,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             children: [
               Icon(Icons.tips_and_updates_outlined, color: primary, size: 22),
               SizedBox(width: 10),
-              Text("Recommandations", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: dark)),
+              Text(
+                "Recommandations",
+                style: TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.bold, color: dark),
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -756,16 +939,27 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.check_circle, color: Colors.green, size: 16),
+                      const Icon(Icons.check_circle,
+                          color: Colors.green, size: 16),
                       const SizedBox(width: 10),
-                      Expanded(child: Text(r, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.25))),
+                      Expanded(
+                        child: Text(
+                          r,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 13, height: 1.25),
+                        ),
+                      ),
                     ],
                   ),
                 );
               }).toList(),
             ),
           ),
-          const Text("Voir toutes les recommandations", style: TextStyle(fontSize: 12, color: primary)),
+          const Text(
+            "Voir toutes les recommandations",
+            style: TextStyle(fontSize: 12, color: primary),
+          ),
         ],
       ),
     );
@@ -781,21 +975,28 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         children: [
           const Row(
             children: [
-              Icon(Icons.settings_input_component_outlined, color: primary, size: 22),
+              Icon(Icons.settings_input_component_outlined,
+                  color: primary, size: 22),
               SizedBox(width: 10),
               Expanded(
                 child: Text(
                   "Statut des compteurs",
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: dark),
+                  style: TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold, color: dark),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 18),
           if (meters.isEmpty)
-            const Expanded(child: Center(child: Text("Aucun compteur", style: TextStyle(color: Colors.black54))))
+            const Expanded(
+              child: Center(
+                child: Text("Aucun compteur",
+                    style: TextStyle(color: Colors.black54)),
+              ),
+            )
           else
             Expanded(
               child: Column(
@@ -814,7 +1015,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Text("Online", style: TextStyle(fontSize: 13, color: Colors.green, fontWeight: FontWeight.w600)),
+                        const Text(
+                          "Online",
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.green,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   );
@@ -849,7 +1057,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   "Activité récente",
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: dark),
+                  style: TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold, color: dark),
                 ),
               ),
             ],
@@ -861,11 +1070,24 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 return Expanded(
                   child: Row(
                     children: [
-                      const Icon(Icons.access_time, color: Colors.blueGrey, size: 15),
+                      const Icon(Icons.access_time,
+                          color: Colors.blueGrey, size: 15),
                       const SizedBox(width: 10),
-                      Text(e[0], style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                      Text(
+                        e[0],
+                        style: const TextStyle(
+                            fontSize: 12, color: Colors.black54),
+                      ),
                       const SizedBox(width: 14),
-                      Expanded(child: Text(e[1], maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Colors.black87))),
+                      Expanded(
+                        child: Text(
+                          e[1],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 13, color: Colors.black87),
+                        ),
+                      ),
                     ],
                   ),
                 );
@@ -886,23 +1108,38 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("Consommation par compteur", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: dark)),
+          const Text(
+            "Consommation par compteur",
+            style: TextStyle(
+                fontSize: 16, fontWeight: FontWeight.bold, color: dark),
+          ),
           const SizedBox(height: 6),
-          const Text("kWh", style: TextStyle(fontSize: 12, color: Colors.black87)),
+          const Text("kWh",
+              style: TextStyle(fontSize: 12, color: Colors.black87)),
           Expanded(
             child: entries.isEmpty
-                ? const Center(child: Text("Aucune donnée", style: TextStyle(color: Colors.black54)))
+                ? const Center(
+                    child: Text("Aucune donnée",
+                        style: TextStyle(color: Colors.black54)))
                 : BarChart(
                     BarChartData(
                       maxY: _maxValue(data.consumptionByMeter),
                       gridData: FlGridData(
                         show: true,
                         drawVerticalLine: false,
-                        getDrawingHorizontalLine: (value) => FlLine(color: Colors.grey.withOpacity(.12), strokeWidth: 1),
+                        getDrawingHorizontalLine: (value) => FlLine(
+                            color: Colors.grey.withOpacity(.12),
+                            strokeWidth: 1),
                       ),
                       borderData: FlBorderData(show: false),
                       barGroups: List.generate(entries.length, (i) {
-                        final colors = [Colors.blue, Colors.green, Colors.amber, Colors.purple, Colors.orange];
+                        final colors = [
+                          Colors.blue,
+                          Colors.green,
+                          Colors.amber,
+                          Colors.purple,
+                          Colors.orange
+                        ];
                         return BarChartGroupData(
                           x: i,
                           barRods: [
@@ -916,13 +1153,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         );
                       }),
                       titlesData: FlTitlesData(
-                        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                        topTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false)),
+                        rightTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false)),
                         leftTitles: AxisTitles(
                           sideTitles: SideTitles(
                             showTitles: true,
                             reservedSize: 28,
-                            getTitlesWidget: (value, meta) => Text(value.toInt().toString(), style: const TextStyle(fontSize: 10)),
+                            getTitlesWidget: (value, meta) => Text(
+                              value.toInt().toString(),
+                              style: const TextStyle(fontSize: 10),
+                            ),
                           ),
                         ),
                         bottomTitles: AxisTitles(
@@ -931,10 +1173,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             reservedSize: 28,
                             getTitlesWidget: (value, meta) {
                               final i = value.toInt();
-                              if (i < 0 || i >= entries.length) return const SizedBox.shrink();
+                              if (i < 0 || i >= entries.length) {
+                                return const SizedBox.shrink();
+                              }
                               return Padding(
                                 padding: const EdgeInsets.only(top: 8),
-                                child: Text(entries[i].key, style: const TextStyle(fontSize: 11)),
+                                child: Text(
+                                  entries[i].key,
+                                  style: const TextStyle(fontSize: 11),
+                                ),
                               );
                             },
                           ),
@@ -949,9 +1196,30 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget heatmapCard(AnalyticsData data) {
-    const hours = ["00", "02", "04", "06", "08", "10", "12", "14", "16", "18", "20", "22"];
-    final values = hours.map((h) => data.hourlyTotals[h] ?? data.hourlyTotals[h.padLeft(2, '0')] ?? 0.0).toList();
-    final max = values.isEmpty ? 1.0 : values.reduce((a, b) => a > b ? a : b).clamp(1.0, double.infinity);
+    const hours = [
+      "00",
+      "02",
+      "04",
+      "06",
+      "08",
+      "10",
+      "12",
+      "14",
+      "16",
+      "18",
+      "20",
+      "22"
+    ];
+
+    final values = hours
+        .map((h) => data.hourlyTotals[h] ??
+            data.hourlyTotals[h.padLeft(2, '0')] ??
+            0.0)
+        .toList();
+
+    final max = values.isEmpty
+        ? 1.0
+        : values.reduce((a, b) => a > b ? a : b).clamp(1.0, double.infinity);
 
     Color cellColor(double v) {
       final r = v / max;
@@ -967,20 +1235,36 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("Consommation horaire (aujourd’hui)", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: dark)),
+          const Text(
+            "Consommation horaire (aujourd’hui)",
+            style: TextStyle(
+                fontSize: 16, fontWeight: FontWeight.bold, color: dark),
+          ),
           const SizedBox(height: 16),
           Expanded(
             child: Column(
               children: [
                 Row(
-                  children: hours.map((h) => Expanded(child: Center(child: Text("${h}h", style: const TextStyle(fontSize: 11))))).toList(),
+                  children: hours
+                      .map(
+                        (h) => Expanded(
+                          child: Center(
+                            child: Text(
+                              "${h}h",
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
                 ),
                 const SizedBox(height: 8),
                 Expanded(
                   child: GridView.builder(
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: 24,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 12,
                       mainAxisSpacing: 2,
                       crossAxisSpacing: 2,
@@ -1002,15 +1286,26 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   height: 12,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
-                    gradient: const LinearGradient(colors: [Colors.green, Colors.yellow, Colors.orange, Colors.red]),
+                    gradient: const LinearGradient(
+                      colors: [
+                        Colors.green,
+                        Colors.yellow,
+                        Colors.orange,
+                        Colors.red
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
                 const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("Faible consommation", style: TextStyle(fontSize: 11, color: Colors.black54)),
-                    Text("Forte consommation", style: TextStyle(fontSize: 11, color: Colors.black54)),
+                    Text("Faible consommation",
+                        style:
+                            TextStyle(fontSize: 11, color: Colors.black54)),
+                    Text("Forte consommation",
+                        style:
+                            TextStyle(fontSize: 11, color: Colors.black54)),
                   ],
                 ),
               ],
@@ -1028,7 +1323,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("Localisation des compteurs", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: dark)),
+          const Text(
+            "Localisation des compteurs",
+            style: TextStyle(
+                fontSize: 16, fontWeight: FontWeight.bold, color: dark),
+          ),
           const SizedBox(height: 14),
           Expanded(
             child: ClipRRect(
@@ -1044,9 +1343,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 child: Stack(
                   children: [
                     CustomPaint(size: Size.infinite, painter: _MapLinesPainter()),
-                    const Positioned(top: 38, left: 180, child: _MapPin(label: "CPT-001", color: Colors.green)),
-                    const Positioned(bottom: 60, left: 78, child: _MapPin(label: "CPT-002", color: Colors.blue)),
-                    const Positioned(bottom: 68, right: 96, child: _MapPin(label: "CPT-003", color: Colors.amber)),
+                    const Positioned(
+                        top: 38,
+                        left: 180,
+                        child: _MapPin(label: "CPT-001", color: Colors.green)),
+                    const Positioned(
+                        bottom: 60,
+                        left: 78,
+                        child: _MapPin(label: "CPT-002", color: Colors.blue)),
+                    const Positioned(
+                        bottom: 68,
+                        right: 96,
+                        child: _MapPin(label: "CPT-003", color: Colors.amber)),
                   ],
                 ),
               ),
@@ -1066,16 +1374,25 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }) {
     final entries = fixedOrder.isEmpty
         ? _sortByNumericKey(data)
-        : fixedOrder.where((key) => data.containsKey(key)).map((key) => MapEntry(key, data[key]!)).toList();
+        : fixedOrder
+            .where((key) => data.containsKey(key))
+            .map((key) => MapEntry(key, data[key]!))
+            .toList();
 
     if (entries.isEmpty) {
       return card(
         height: height,
-        child: Center(child: Text("Aucune donnée disponible pour $title", style: const TextStyle(color: Colors.black54))),
+        child: Center(
+          child: Text(
+            "Aucune donnée disponible pour $title",
+            style: const TextStyle(color: Colors.black54),
+          ),
+        ),
       );
     }
 
-    final spots = List.generate(entries.length, (i) => FlSpot(i.toDouble(), entries[i].value));
+    final spots =
+        List.generate(entries.length, (i) => FlSpot(i.toDouble(), entries[i].value));
     final maxX = spots.length > 1 ? (spots.length - 1).toDouble() : 1.0;
 
     return card(
@@ -1084,7 +1401,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: dark)),
+          Text(
+            title,
+            style: const TextStyle(
+                fontSize: 16, fontWeight: FontWeight.bold, color: dark),
+          ),
           const SizedBox(height: 15),
           Expanded(
             child: LineChart(
@@ -1096,18 +1417,29 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: true,
-                  getDrawingHorizontalLine: (value) => FlLine(color: Colors.grey.withOpacity(.13), strokeWidth: 1),
-                  getDrawingVerticalLine: (value) => FlLine(color: Colors.grey.withOpacity(.09), strokeWidth: 1),
+                  getDrawingHorizontalLine: (value) => FlLine(
+                    color: Colors.grey.withOpacity(.13),
+                    strokeWidth: 1,
+                  ),
+                  getDrawingVerticalLine: (value) => FlLine(
+                    color: Colors.grey.withOpacity(.09),
+                    strokeWidth: 1,
+                  ),
                 ),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 35,
-                      getTitlesWidget: (value, meta) => Text(value.toInt().toString(), style: const TextStyle(fontSize: 10)),
+                      getTitlesWidget: (value, meta) => Text(
+                        value.toInt().toString(),
+                        style: const TextStyle(fontSize: 10),
+                      ),
                     ),
                   ),
                   bottomTitles: AxisTitles(
@@ -1117,10 +1449,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       interval: 1,
                       getTitlesWidget: (value, meta) {
                         final i = value.toInt();
-                        if (i < 0 || i >= entries.length) return const SizedBox.shrink();
+                        if (i < 0 || i >= entries.length) {
+                          return const SizedBox.shrink();
+                        }
                         return Padding(
                           padding: const EdgeInsets.only(top: 8),
-                          child: Text(labelBuilder(entries[i].key), style: const TextStyle(fontSize: 11)),
+                          child: Text(
+                            labelBuilder(entries[i].key),
+                            style: const TextStyle(fontSize: 11),
+                          ),
                         );
                       },
                     ),
@@ -1136,7 +1473,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     belowBarData: BarAreaData(
                       show: true,
                       gradient: LinearGradient(
-                        colors: [primary.withOpacity(.22), primary.withOpacity(.03)],
+                        colors: [
+                          primary.withOpacity(.22),
+                          primary.withOpacity(.03)
+                        ],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
@@ -1171,7 +1511,20 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   Widget desktopLayout(AnalyticsData data, BuildContext context) {
     const dayOrder = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    const monthOrder = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
+    const monthOrder = [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12"
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1179,7 +1532,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         Row(
           children: [
             const Expanded(
-              child: Text("Analytics", style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: dark)),
+              child: Text(
+                "Analytics",
+                style: TextStyle(
+                    fontSize: 30, fontWeight: FontWeight.bold, color: dark),
+              ),
             ),
             buildSyncButton(context),
           ],
@@ -1199,16 +1556,25 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         const SizedBox(height: 18),
         sectionTitle("Vue générale", Icons.grid_view_outlined),
         const SizedBox(height: 14),
+
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(flex: 6, child: overviewStatsGrid(data)),
+            Expanded(flex: 7, child: overviewStatsGrid(data)),
             const SizedBox(width: gap),
             Expanded(flex: 3, child: scoreCard(data)),
-            const SizedBox(width: gap),
-            Expanded(flex: 3, child: topMetersCard(data)),
           ],
         ),
+        const SizedBox(height: gap),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 7, child: topMetersCard(data)),
+            const SizedBox(width: gap),
+            const Expanded(flex: 3, child: SizedBox()),
+          ],
+        ),
+
         const SizedBox(height: gap),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1262,12 +1628,29 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   Widget mobileLayout(AnalyticsData data, BuildContext context) {
     const dayOrder = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    const monthOrder = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
+    const monthOrder = [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12"
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text("Analytics", style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: dark)),
+        const Text(
+          "Analytics",
+          style: TextStyle(
+              fontSize: 26, fontWeight: FontWeight.bold, color: dark),
+        ),
         const SizedBox(height: 12),
         SizedBox(width: double.infinity, child: buildSyncButton(context)),
         const SizedBox(height: gap),
@@ -1281,21 +1664,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         const SizedBox(height: gap),
         sectionTitle("Vue générale", Icons.grid_view_outlined),
         const SizedBox(height: 12),
-        GridView.count(
-          crossAxisCount: 1,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          childAspectRatio: 3.5,
-          children: [
-            statMiniCard(title: "Énergie aujourd’hui", value: "${data.totalEnergyToday.toStringAsFixed(1)} kWh", icon: Icons.bolt, color: Colors.orange),
-            statMiniCard(title: "Coût estimé", value: "${(data.totalEnergyToday * .3).toStringAsFixed(2)} DT", icon: Icons.wallet, color: Colors.purple),
-            statMiniCard(title: "Puissance moyenne", value: "${data.averagePower.toStringAsFixed(1)} W", icon: Icons.power, color: Colors.blue),
-            statMiniCard(title: "Tension moyenne", value: "${data.averageVoltage.toStringAsFixed(1)} V", icon: Icons.electric_bolt, color: Colors.indigo),
-            statMiniCard(title: "Courant moyen", value: "${data.averageCurrent.toStringAsFixed(1)} A", icon: Icons.cable, color: Colors.teal),
-            statMiniCard(title: "Compteurs actifs", value: "${data.activeMeters} / ${data.totalMeters}", icon: Icons.electric_meter, color: Colors.green),
-          ],
-        ),
+        overviewStatsGrid(data),
         const SizedBox(height: gap),
         scoreCard(data),
         const SizedBox(height: gap),
@@ -1315,9 +1684,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         const SizedBox(height: gap),
         mapCard(),
         const SizedBox(height: gap),
-        lineChartCard(title: "Consommation hebdomadaire", data: data.dailyTotals, fixedOrder: dayOrder, labelBuilder: (key) => key),
+        lineChartCard(
+          title: "Consommation hebdomadaire",
+          data: data.dailyTotals,
+          fixedOrder: dayOrder,
+          labelBuilder: (key) => key,
+        ),
         const SizedBox(height: gap),
-        lineChartCard(title: "Consommation mensuelle", data: data.monthlyTotals, fixedOrder: monthOrder, labelBuilder: monthLabel),
+        lineChartCard(
+          title: "Consommation mensuelle",
+          data: data.monthlyTotals,
+          fixedOrder: monthOrder,
+          labelBuilder: monthLabel,
+        ),
       ],
     );
   }
@@ -1338,14 +1717,20 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             }
 
             if (snapshot.hasError) {
-              return Center(child: Text("Erreur: ${snapshot.error}", style: const TextStyle(color: Colors.red)));
+              return Center(
+                child: Text(
+                  "Erreur: ${snapshot.error}",
+                  style: const TextStyle(color: Colors.red),
+                ),
+              );
             }
 
             final data = snapshot.data ?? AnalyticsData.empty();
 
             return SingleChildScrollView(
               padding: EdgeInsets.all(isDesktop ? 18 : 14),
-              child: isDesktop ? desktopLayout(data, context) : mobileLayout(data, context),
+              child:
+                  isDesktop ? desktopLayout(data, context) : mobileLayout(data, context),
             );
           },
         ),
@@ -1396,8 +1781,12 @@ class _LegendDot extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 12, color: Colors.black87)),
-              Text(value, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+              Text(label,
+                  style:
+                      const TextStyle(fontSize: 12, color: Colors.black87)),
+              Text(value,
+                  style:
+                      const TextStyle(fontSize: 11, color: Colors.black54)),
             ],
           ),
         ),
@@ -1424,7 +1813,11 @@ class _MapPin extends StatelessWidget {
             color: Colors.white.withOpacity(.90),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+          child: Text(
+            label,
+            style:
+                const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+          ),
         ),
       ],
     );
@@ -1445,20 +1838,42 @@ class _MapLinesPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     for (double x = -size.width; x < size.width * 2; x += 42) {
-      canvas.drawLine(Offset(x, 0), Offset(x + size.height, size.height), smallRoadPaint);
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x + size.height, size.height),
+        smallRoadPaint,
+      );
     }
 
     for (double y = 20; y < size.height; y += 34) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y + 20), smallRoadPaint);
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(size.width, y + 20),
+        smallRoadPaint,
+      );
     }
 
     final path1 = Path()
       ..moveTo(0, size.height * .25)
-      ..cubicTo(size.width * .25, size.height * .16, size.width * .45, size.height * .42, size.width, size.height * .25);
+      ..cubicTo(
+        size.width * .25,
+        size.height * .16,
+        size.width * .45,
+        size.height * .42,
+        size.width,
+        size.height * .25,
+      );
 
     final path2 = Path()
       ..moveTo(size.width * .15, size.height)
-      ..cubicTo(size.width * .30, size.height * .70, size.width * .60, size.height * .78, size.width * .85, 0);
+      ..cubicTo(
+        size.width * .30,
+        size.height * .70,
+        size.width * .60,
+        size.height * .78,
+        size.width * .85,
+        0,
+      );
 
     canvas.drawPath(path1, roadPaint);
     canvas.drawPath(path2, roadPaint);
@@ -1470,7 +1885,14 @@ class _MapLinesPainter extends CustomPainter {
 
     final river = Path()
       ..moveTo(size.width * .78, 0)
-      ..cubicTo(size.width * .70, size.height * .30, size.width * .88, size.height * .55, size.width, size.height * .72);
+      ..cubicTo(
+        size.width * .70,
+        size.height * .30,
+        size.width * .88,
+        size.height * .55,
+        size.width,
+        size.height * .72,
+      );
 
     canvas.drawPath(river, riverPaint);
   }
