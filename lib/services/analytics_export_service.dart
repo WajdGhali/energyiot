@@ -15,16 +15,13 @@ class AnalyticsExportService {
   Future<Map<String, dynamic>> buildAnalyticsFromRealtimeDatabase() async {
     final metersEvent =
         await _database.ref('meters').once(DatabaseEventType.value);
-    final alertsEvent =
-        await _database.ref('alerts').once(DatabaseEventType.value);
 
     final metersMap = _toMap(metersEvent.snapshot.value);
-    final alertsMap = _toMap(alertsEvent.snapshot.value);
 
     return _buildAnalytics(
       source: 'realtime_database',
       metersMap: metersMap,
-      alertsMap: alertsMap,
+      alertsMap: {},
     );
   }
 
@@ -64,9 +61,11 @@ class AnalyticsExportService {
     int totalMeters = 0;
 
     metersMap.forEach((meterId, meterValue) {
+      final meterData = _toMap(meterValue);
+      if (meterData.isEmpty) return;
+
       totalMeters++;
 
-      final meterData = _toMap(meterValue);
       final info = _toMap(meterData['info']);
       final latest = _toMap(meterData['latest']);
       final hourly = _toMap(meterData['hourly']);
@@ -238,7 +237,7 @@ class AnalyticsExportService {
     for (final item in peakHours) {
       rows.add([
         item['hour'] ?? '',
-        item['consumption'] ?? '',
+        _toDouble(item['consumption']).toStringAsFixed(2),
       ]);
     }
 
@@ -255,8 +254,8 @@ class AnalyticsExportService {
       rows.add([
         region['region'] ?? '',
         region['metersCount'] ?? '',
-        region['totalConsumption'] ?? '',
-        region['averageConsumption'] ?? '',
+        _toDouble(region['totalConsumption']).toStringAsFixed(2),
+        _toDouble(region['averageConsumption']).toStringAsFixed(2),
       ]);
     }
 
@@ -482,7 +481,8 @@ class AnalyticsExportService {
       }
 
       if (value is String) {
-        return DateTime.tryParse(value);
+        final parsed = DateTime.tryParse(value);
+        if (parsed != null) return parsed;
       }
     }
 

@@ -36,9 +36,7 @@ class _MeterDetailsScreenState extends State<MeterDetailsScreen> {
   @override
   void initState() {
     super.initState();
-
     meterRef = FirebaseDatabase.instance.ref("meters/${widget.meter.id}");
-
     loadMeterData();
   }
 
@@ -49,12 +47,9 @@ class _MeterDetailsScreenState extends State<MeterDetailsScreen> {
       if (rawData != null && rawData is Map) {
         final data = Map<String, dynamic>.from(rawData);
 
-        final latest = Map<String, dynamic>.from(data["latest"] ?? {});
-        final hourly = Map<String, dynamic>.from(data["hourly"] ?? {});
-        final daily = Map<String, dynamic>.from(data["daily"] ?? {});
-        final monthly = Map<String, dynamic>.from(data["monthly"] ?? {});
-
         setState(() {
+          final latest = Map<String, dynamic>.from(data["latest"] ?? {});
+
           voltage = _toDouble(latest["voltage"]);
           current = _toDouble(latest["current"]);
           power = _toDouble(latest["power"]);
@@ -62,9 +57,9 @@ class _MeterDetailsScreenState extends State<MeterDetailsScreen> {
           frequency = _toDouble(latest["frequency"]);
           powerFactor = _toDouble(latest["power_factor"]);
 
-          hourlyData = hourly;
-          dailyData = daily;
-          monthlyData = monthly;
+          hourlyData = Map<String, dynamic>.from(data["hourly"] ?? {});
+          dailyData = Map<String, dynamic>.from(data["daily"] ?? {});
+          monthlyData = Map<String, dynamic>.from(data["monthly"] ?? {});
 
           isLoading = false;
         });
@@ -89,9 +84,12 @@ class _MeterDetailsScreenState extends State<MeterDetailsScreen> {
     return double.tryParse(numericOnly) ?? 0;
   }
 
-  List<MapEntry<String, dynamic>> _sortByNumericKey(
-    Map<String, dynamic> source,
-  ) {
+  dynamic _getMonthlyValue(int month) {
+    final key = month.toString().padLeft(2, '0');
+    return monthlyData[key] ?? 0;
+  }
+
+  List<MapEntry<String, dynamic>> _sortByNumericKey(Map<String, dynamic> source) {
     final entries = source.entries.toList();
 
     entries.sort((a, b) {
@@ -137,14 +135,11 @@ class _MeterDetailsScreenState extends State<MeterDetailsScreen> {
       });
     }
 
-    final entries = _sortByNumericKey(monthlyData);
-
-    return entries.map((e) {
-      return FlSpot(
-        _extractNumericKey(e.key.toString()),
-        _toDouble(e.value),
-      );
-    }).toList();
+    return List.generate(12, (index) {
+      final month = index + 1;
+      final value = _toDouble(_getMonthlyValue(month));
+      return FlSpot(month.toDouble(), value);
+    });
   }
 
   double getMaxX() {
@@ -164,21 +159,10 @@ class _MeterDetailsScreenState extends State<MeterDetailsScreen> {
 
     final paddedMax = max * 1.2;
 
-    if (paddedMax <= 10) {
-      return ((paddedMax / 2).ceil() * 2).toDouble();
-    }
-
-    if (paddedMax <= 50) {
-      return ((paddedMax / 5).ceil() * 5).toDouble();
-    }
-
-    if (paddedMax <= 100) {
-      return ((paddedMax / 10).ceil() * 10).toDouble();
-    }
-
-    if (paddedMax <= 200) {
-      return ((paddedMax / 20).ceil() * 20).toDouble();
-    }
+    if (paddedMax <= 10) return ((paddedMax / 2).ceil() * 2).toDouble();
+    if (paddedMax <= 50) return ((paddedMax / 5).ceil() * 5).toDouble();
+    if (paddedMax <= 100) return ((paddedMax / 10).ceil() * 10).toDouble();
+    if (paddedMax <= 200) return ((paddedMax / 20).ceil() * 20).toDouble();
 
     return ((paddedMax / 50).ceil() * 50).toDouble();
   }
@@ -374,150 +358,140 @@ class _MeterDetailsScreenState extends State<MeterDetailsScreen> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(15),
           ),
-          child: spots.isEmpty
-              ? const Center(child: Text("No data available"))
-              : Padding(
-                  padding: const EdgeInsets.only(
-                    right: 18,
-                    top: 12,
-                    bottom: 12,
-                  ),
-                  child: LineChart(
-                    LineChartData(
-                      minX: 0,
-                      maxX: getMaxX(),
-                      minY: 0,
-                      maxY: getMaxY(),
-                      titlesData: FlTitlesData(
-                        leftTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            interval: getYAxisInterval(),
-                            reservedSize: 70,
-                            getTitlesWidget: (value, meta) {
-                              if (value < 0) return const SizedBox.shrink();
+          child: Padding(
+            padding: const EdgeInsets.only(
+              right: 18,
+              top: 12,
+              bottom: 12,
+            ),
+            child: LineChart(
+              LineChartData(
+                minX: selectedPeriod == "1M" ? 1 : 0,
+                maxX: getMaxX(),
+                minY: 0,
+                maxY: getMaxY(),
+                titlesData: FlTitlesData(
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      interval: getYAxisInterval(),
+                      reservedSize: 70,
+                      getTitlesWidget: (value, meta) {
+                        if (value < 0) return const SizedBox.shrink();
 
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: Text(
-                                  value.toInt().toString(),
-                                  textAlign: TextAlign.right,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.black54,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        rightTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false),
-                        ),
-                        topTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false),
-                        ),
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            interval: selectedPeriod == "24h"
-                                ? 6
-                                : selectedPeriod == "7j"
-                                    ? 1
-                                    : 2,
-                            reservedSize: 45,
-                            getTitlesWidget: (value, meta) {
-                              if (selectedPeriod == "24h") {
-                                if (value % 6 == 0) {
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 8),
-                                    child: Text(
-                                      "${value.toInt()}h",
-                                      style: const TextStyle(fontSize: 10),
-                                    ),
-                                  );
-                                }
-                              } else if (selectedPeriod == "7j") {
-                                const days = [
-                                  "M",
-                                  "Tu",
-                                  "W",
-                                  "Th",
-                                  "F",
-                                  "Sa",
-                                  "Su",
-                                ];
-
-                                if (value >= 0 && value <= 6) {
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 8),
-                                    child: Text(
-                                      days[value.toInt()],
-                                      style: const TextStyle(fontSize: 10),
-                                    ),
-                                  );
-                                }
-                              } else {
-                                final month = value.toInt();
-
-                                if (month >= 1 && month <= 12) {
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 8),
-                                    child: Text(
-                                      getMonthLabel(month),
-                                      style: const TextStyle(fontSize: 10),
-                                    ),
-                                  );
-                                }
-                              }
-
-                              return const SizedBox.shrink();
-                            },
-                          ),
-                        ),
-                      ),
-                      gridData: FlGridData(
-                        show: true,
-                        drawVerticalLine: true,
-                        horizontalInterval: getYAxisInterval(),
-                        verticalInterval: selectedPeriod == "24h"
-                            ? 6
-                            : selectedPeriod == "7j"
-                                ? 1
-                                : 2,
-                        getDrawingHorizontalLine: (value) => FlLine(
-                          color: Colors.grey.withOpacity(0.12),
-                          strokeWidth: 1,
-                        ),
-                        getDrawingVerticalLine: (value) => FlLine(
-                          color: Colors.grey.withOpacity(0.08),
-                          strokeWidth: 1,
-                        ),
-                      ),
-                      borderData: FlBorderData(show: false),
-                      lineBarsData: [
-                        LineChartBarData(
-                          spots: spots,
-                          isCurved: true,
-                          barWidth: 3,
-                          color: const Color(0xFF0057A3),
-                          belowBarData: BarAreaData(
-                            show: true,
-                            gradient: LinearGradient(
-                              colors: [
-                                const Color(0xFF0057A3).withOpacity(0.30),
-                                const Color(0xFF0057A3).withOpacity(0.05),
-                              ],
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Text(
+                            value.toInt().toString(),
+                            textAlign: TextAlign.right,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.black54,
                             ),
                           ),
-                          dotData: const FlDotData(show: true),
-                        ),
-                      ],
+                        );
+                      },
+                    ),
+                  ),
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      interval: selectedPeriod == "24h" ? 6 : 1,
+                      reservedSize: 45,
+                      getTitlesWidget: (value, meta) {
+                        if (selectedPeriod == "24h") {
+                          if (value % 6 == 0) {
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                "${value.toInt()}h",
+                                style: const TextStyle(fontSize: 10),
+                              ),
+                            );
+                          }
+                        } else if (selectedPeriod == "7j") {
+                          const days = [
+                            "M",
+                            "Tu",
+                            "W",
+                            "Th",
+                            "F",
+                            "Sa",
+                            "Su",
+                          ];
+
+                          if (value >= 0 && value <= 6) {
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                days[value.toInt()],
+                                style: const TextStyle(fontSize: 10),
+                              ),
+                            );
+                          }
+                        } else {
+                          final month = value.toInt();
+
+                          if (month >= 1 && month <= 12) {
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                getMonthLabel(month),
+                                style: const TextStyle(fontSize: 9),
+                              ),
+                            );
+                          }
+                        }
+
+                        return const SizedBox.shrink();
+                      },
                     ),
                   ),
                 ),
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: true,
+                  horizontalInterval: getYAxisInterval(),
+                  verticalInterval: selectedPeriod == "24h" ? 6 : 1,
+                  getDrawingHorizontalLine: (value) => FlLine(
+                    color: Colors.grey.withOpacity(0.12),
+                    strokeWidth: 1,
+                  ),
+                  getDrawingVerticalLine: (value) => FlLine(
+                    color: Colors.grey.withOpacity(0.08),
+                    strokeWidth: 1,
+                  ),
+                ),
+                borderData: FlBorderData(show: false),
+                lineBarsData: [
+                  LineChartBarData(
+                    spots: spots,
+                    isCurved: true,
+                    barWidth: 3,
+                    color: const Color(0xFF0057A3),
+                    belowBarData: BarAreaData(
+                      show: true,
+                      gradient: LinearGradient(
+                        colors: [
+                          const Color(0xFF0057A3).withOpacity(0.30),
+                          const Color(0xFF0057A3).withOpacity(0.05),
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                    ),
+                    dotData: const FlDotData(show: true),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ],
     );

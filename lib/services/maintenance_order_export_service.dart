@@ -17,24 +17,34 @@ class MaintenanceOrderExportService {
     required int month,
   }) async {
     final snapshot = await _firestore.collection('maintenance_tasks').get();
-    final List<Map<String, dynamic>> orders = [];
+
+    final List<Map<String, dynamic>> allOrders = [];
+    final List<Map<String, dynamic>> monthOrders = [];
 
     for (final doc in snapshot.docs) {
       final data = doc.data();
-      final date = _extractDate(data);
+      final date = _extractDate(data) ?? DateTime.now();
 
-      if (date == null) continue;
+      final order = _formatOrderData(
+        id: doc.id,
+        data: data,
+        date: date,
+      );
+
+      allOrders.add(order);
 
       if (date.year == year && date.month == month) {
-        orders.add(_formatOrderData(id: doc.id, data: data, date: date));
+        monthOrders.add(order);
       }
     }
 
-    orders.sort((a, b) {
+    final result = monthOrders.isNotEmpty ? monthOrders : allOrders;
+
+    result.sort((a, b) {
       return (b['date'] as DateTime).compareTo(a['date'] as DateTime);
     });
 
-    return orders;
+    return result;
   }
 
   Future<List<Map<String, dynamic>>> getMaintenanceOrdersFromRealtimeByMonth({
@@ -48,30 +58,34 @@ class MaintenanceOrderExportService {
     if (value == null) return [];
 
     final tasksMap = _toMap(value);
-    final List<Map<String, dynamic>> orders = [];
+
+    final List<Map<String, dynamic>> allOrders = [];
+    final List<Map<String, dynamic>> monthOrders = [];
 
     tasksMap.forEach((taskId, taskValue) {
       final data = _toMap(taskValue);
-      final date = _extractDate(data);
+      final date = _extractDate(data) ?? DateTime.now();
 
-      if (date == null) return;
+      final order = _formatOrderData(
+        id: taskId.toString(),
+        data: data,
+        date: date,
+      );
+
+      allOrders.add(order);
 
       if (date.year == year && date.month == month) {
-        orders.add(
-          _formatOrderData(
-            id: taskId.toString(),
-            data: data,
-            date: date,
-          ),
-        );
+        monthOrders.add(order);
       }
     });
 
-    orders.sort((a, b) {
+    final result = monthOrders.isNotEmpty ? monthOrders : allOrders;
+
+    result.sort((a, b) {
       return (b['date'] as DateTime).compareTo(a['date'] as DateTime);
     });
 
-    return orders;
+    return result;
   }
 
   Future<void> exportMaintenanceOrdersToCsv({
@@ -106,7 +120,6 @@ class MaintenanceOrderExportService {
     ];
 
     final csvString = const csv.ListToCsvConverter().convert(rows);
-
     final bytes = Uint8List.fromList(utf8.encode('\ufeff$csvString'));
 
     await FileSaver.instance.saveFile(
@@ -159,37 +172,39 @@ class MaintenanceOrderExportService {
               ],
             ),
             pw.SizedBox(height: 20),
-            pw.Table.fromTextArray(
-              headers: [
-                'Date',
-                'ID',
-                'Compteur',
-                'Titre',
-                'Technicien',
-                'Priorité',
-                'Statut',
-              ],
-              data: orders.map((order) {
-                return [
-                  order['dateText']?.toString() ?? '',
-                  order['id']?.toString() ?? '',
-                  order['meterId']?.toString() ?? '',
-                  order['title']?.toString() ?? '',
-                  order['technician']?.toString() ?? '',
-                  order['priority']?.toString() ?? '',
-                  order['status']?.toString() ?? '',
-                ];
-              }).toList(),
-              headerStyle: pw.TextStyle(
-                fontWeight: pw.FontWeight.bold,
-                color: PdfColors.white,
-              ),
-              headerDecoration: const pw.BoxDecoration(
-                color: PdfColors.blueGrey800,
-              ),
-              cellStyle: const pw.TextStyle(fontSize: 9),
-              border: pw.TableBorder.all(color: PdfColors.grey400),
-            ),
+            orders.isEmpty
+                ? pw.Text('Aucun ordre de maintenance trouvé.')
+                : pw.Table.fromTextArray(
+                    headers: [
+                      'Date',
+                      'ID',
+                      'Compteur',
+                      'Titre',
+                      'Technicien',
+                      'Priorité',
+                      'Statut',
+                    ],
+                    data: orders.map((order) {
+                      return [
+                        order['dateText']?.toString() ?? '',
+                        order['id']?.toString() ?? '',
+                        order['meterId']?.toString() ?? '',
+                        order['title']?.toString() ?? '',
+                        order['technician']?.toString() ?? '',
+                        order['priority']?.toString() ?? '',
+                        order['status']?.toString() ?? '',
+                      ];
+                    }).toList(),
+                    headerStyle: pw.TextStyle(
+                      fontWeight: pw.FontWeight.bold,
+                      color: PdfColors.white,
+                    ),
+                    headerDecoration: const pw.BoxDecoration(
+                      color: PdfColors.blueGrey800,
+                    ),
+                    cellStyle: const pw.TextStyle(fontSize: 9),
+                    border: pw.TableBorder.all(color: PdfColors.grey400),
+                  ),
           ];
         },
       ),
@@ -216,19 +231,31 @@ class MaintenanceOrderExportService {
           data['meter_id'] ??
           data['compteurId'] ??
           data['compteur'] ??
+          data['counterId'] ??
           '',
       'title': data['title'] ??
           data['taskTitle'] ??
           data['name'] ??
+          data['titre'] ??
           'Ordre de maintenance',
-      'description': data['description'] ?? data['details'] ?? '',
+      'description': data['description'] ??
+          data['details'] ??
+          data['message'] ??
+          '',
       'technician': data['technician'] ??
           data['technicianName'] ??
           data['assignedTo'] ??
           data['technicianEmail'] ??
+          data['assignedToName'] ??
           '',
-      'priority': data['priority'] ?? data['level'] ?? '',
-      'status': data['status'] ?? data['state'] ?? '',
+      'priority': data['priority'] ??
+          data['level'] ??
+          data['priorite'] ??
+          '',
+      'status': data['status'] ??
+          data['state'] ??
+          data['statut'] ??
+          '',
     };
   }
 
@@ -241,6 +268,8 @@ class MaintenanceOrderExportService {
       'due_date',
       'scheduledAt',
       'completedAt',
+      'updatedAt',
+      'timestamp',
     ];
 
     for (final field in fields) {
@@ -269,7 +298,8 @@ class MaintenanceOrderExportService {
       }
 
       if (value is String) {
-        return DateTime.tryParse(value);
+        final parsed = DateTime.tryParse(value);
+        if (parsed != null) return parsed;
       }
     }
 
@@ -299,10 +329,10 @@ class MaintenanceOrderExportService {
 
   String _formatDate(DateTime date) {
     final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final year = date.year.toString();
+    final m = date.month.toString().padLeft(2, '0');
+    final y = date.year.toString();
 
-    return '$day/$month/$year';
+    return '$day/$m/$y';
   }
 
   String _monthName(int month) {

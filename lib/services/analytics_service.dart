@@ -48,8 +48,25 @@ class AnalyticsData {
       consumptionByMeter: {},
       hourlyTotals: {},
       dailyTotals: {},
-      monthlyTotals: {},
+      monthlyTotals: _emptyMonths(),
     );
+  }
+
+  static Map<String, double> _emptyMonths() {
+    return {
+      "Janvier": 0,
+      "Février": 0,
+      "Mars": 0,
+      "Avril": 0,
+      "Mai": 0,
+      "Juin": 0,
+      "Juillet": 0,
+      "Août": 0,
+      "Septembre": 0,
+      "Octobre": 0,
+      "Novembre": 0,
+      "Décembre": 0,
+    };
   }
 }
 
@@ -60,11 +77,15 @@ class AnalyticsService {
     return _metersRef.onValue.map((event) {
       final rawData = event.snapshot.value;
 
-      if (rawData == null || rawData is! Map) {
+      if (rawData == null) {
         return AnalyticsData.empty();
       }
 
-      final metersMap = Map<String, dynamic>.from(rawData);
+      final metersMap = _toMap(rawData);
+
+      if (metersMap.isEmpty) {
+        return AnalyticsData.empty();
+      }
 
       double energySum = 0;
       double powerSum = 0;
@@ -81,29 +102,39 @@ class AnalyticsService {
       final Map<String, double> byMeter = {};
       final Map<String, double> hourly = {};
       final Map<String, double> daily = {};
-      final Map<String, double> monthly = {};
+      final Map<String, double> monthly = _emptyMonths();
 
       for (final entry in metersMap.entries) {
         final meterId = entry.key.toString();
+        final meterData = _toMap(entry.value);
 
-        if (entry.value == null || entry.value is! Map) continue;
+        if (meterData.isEmpty) continue;
 
-        final meterData = Map<String, dynamic>.from(entry.value);
-
-        final info = Map<String, dynamic>.from(meterData["info"] ?? {});
-        final latest = Map<String, dynamic>.from(meterData["latest"] ?? {});
-        final hourlyData = Map<String, dynamic>.from(meterData["hourly"] ?? {});
-        final dailyData = Map<String, dynamic>.from(meterData["daily"] ?? {});
-        final monthlyData =
-            Map<String, dynamic>.from(meterData["monthly"] ?? {});
+        final info = _toMap(meterData["info"]);
+        final latest = _toMap(meterData["latest"]);
+        final hourlyData = _toMap(meterData["hourly"]);
+        final dailyData = _toMap(meterData["daily"]);
+        final monthlyData = _toMap(meterData["monthly"]);
 
         final status = (info["status"] ?? "offline").toString().toLowerCase();
 
-        final energyToday = _toDouble(latest["energy_today"]);
+        final energyToday = _toDouble(
+          latest["energy_today"] ??
+              latest["energyToday"] ??
+              meterData["energy_today"] ??
+              meterData["energyToday"],
+        );
+
         final power = _toDouble(latest["power"]);
         final voltage = _toDouble(latest["voltage"]);
         final current = _toDouble(latest["current"]);
-        final pf = _toDouble(latest["pf"]);
+
+        final pf = _toDouble(
+          latest["power_factor"] ??
+              latest["powerFactor"] ??
+              latest["pf"] ??
+              latest["cosphi"],
+        );
 
         metersCount++;
 
@@ -126,8 +157,11 @@ class AnalyticsService {
 
         _mergeValues(hourly, hourlyData);
         _mergeValues(daily, dailyData);
-        _mergeValues(monthly, monthlyData);
+        _mergeMonthlyValues(monthly, monthlyData);
       }
+
+      final sortedHourly = _sortByNumericKey(hourly);
+      final sortedDaily = _sortByDateOrText(daily);
 
       return AnalyticsData(
         totalEnergyToday: energySum,
@@ -140,14 +174,30 @@ class AnalyticsService {
         topMeterId: bestMeterId,
         topMeterEnergy: bestMeterEnergy < 0 ? 0 : bestMeterEnergy,
         consumptionByMeter: byMeter,
-        hourlyTotals: hourly,
-        dailyTotals: daily,
+        hourlyTotals: sortedHourly,
+        dailyTotals: sortedDaily,
         monthlyTotals: monthly,
       );
     });
   }
 
-  void _mergeValues(
+  static Map<String, dynamic> _toMap(dynamic value) {
+    if (value == null) return {};
+
+    if (value is Map<String, dynamic>) {
+      return value;
+    }
+
+    if (value is Map) {
+      return value.map(
+        (key, val) => MapEntry(key.toString(), val),
+      );
+    }
+
+    return {};
+  }
+
+  static void _mergeValues(
     Map<String, double> target,
     Map<String, dynamic> source,
   ) {
@@ -157,10 +207,108 @@ class AnalyticsService {
     });
   }
 
-  static double _toDouble(dynamic value) {
-    if (value is int) return value.toDouble();
-    if (value is double) return value;
-    if (value is String) return double.tryParse(value) ?? 0;
+  static void _mergeMonthlyValues(
+    Map<String, double> target,
+    Map<String, dynamic> source,
+  ) {
+    for (int month = 1; month <= 12; month++) {
+      final monthName = _monthName(month);
+      final value = _getMonthlyValue(source, month);
+      target[monthName] = (target[monthName] ?? 0) + value;
+    }
+  }
+
+  static double _getMonthlyValue(Map<String, dynamic> monthly, int month) {
+    final monthName = _monthName(month);
+
+    final possibleKeys = [
+      month.toString(),
+      month.toString().padLeft(2, "0"),
+      "M$month",
+      "M${month.toString().padLeft(2, "0")}",
+      monthName,
+      monthName.toLowerCase(),
+      monthName.toUpperCase(),
+    ];
+
+    for (final key in possibleKeys) {
+      if (monthly.containsKey(key)) {
+        return _toDouble(monthly[key]);
+      }
+    }
+
     return 0;
+  }
+
+  static Map<String, double> _sortByNumericKey(Map<String, double> map) {
+    final entries = map.entries.toList();
+
+    entries.sort((a, b) {
+      final aNumber = int.tryParse(a.key.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+      final bNumber = int.tryParse(b.key.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+      return aNumber.compareTo(bNumber);
+    });
+
+    return {
+      for (final entry in entries) entry.key: entry.value,
+    };
+  }
+
+  static Map<String, double> _sortByDateOrText(Map<String, double> map) {
+    final entries = map.entries.toList();
+
+    entries.sort((a, b) => a.key.compareTo(b.key));
+
+    return {
+      for (final entry in entries) entry.key: entry.value,
+    };
+  }
+
+  static double _toDouble(dynamic value) {
+    if (value == null) return 0;
+    if (value is num) return value.toDouble();
+
+    return double.tryParse(
+          value.toString().replaceAll(",", "."),
+        ) ??
+        0;
+  }
+
+  static Map<String, double> _emptyMonths() {
+    return {
+      "Janvier": 0,
+      "Février": 0,
+      "Mars": 0,
+      "Avril": 0,
+      "Mai": 0,
+      "Juin": 0,
+      "Juillet": 0,
+      "Août": 0,
+      "Septembre": 0,
+      "Octobre": 0,
+      "Novembre": 0,
+      "Décembre": 0,
+    };
+  }
+
+  static String _monthName(int month) {
+    const months = [
+      "",
+      "Janvier",
+      "Février",
+      "Mars",
+      "Avril",
+      "Mai",
+      "Juin",
+      "Juillet",
+      "Août",
+      "Septembre",
+      "Octobre",
+      "Novembre",
+      "Décembre",
+    ];
+
+    if (month < 1 || month > 12) return "Mois";
+    return months[month];
   }
 }
